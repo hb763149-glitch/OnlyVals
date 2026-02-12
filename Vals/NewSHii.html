@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Comic Sans MS','Poppins',cursive;}
+body{background:#ffd6e8;overflow-x:hidden;}
+
+/* FLOATING HEARTS */
+.floating-hearts{position:fixed;inset:0;pointer-events:none;z-index:999;}
+.floating-hearts span{position:absolute;font-size:20px;animation:floatUp linear infinite;}
+@keyframes floatUp{from{transform:translateY(100vh);opacity:1}to{transform:translateY(-10vh);opacity:0}}
+
+/* SPARKLES */
+.sparkle{
+position:fixed;
+font-size:12px;
+color:white;
+opacity:0;
+pointer-events:none;
+animation:sparkleFade 2s linear forwards;
+}
+@keyframes sparkleFade{
+0%{opacity:0;transform:scale(0);}
+50%{opacity:1;}
+100%{opacity:0;transform:scale(1.5);}
+}
+
+/* SIDE CHARACTERS */
+.side-character{
+position:fixed;
+top:50%;
+transform:translateY(-50%);
+font-size:90px;
+z-index:5;
+pointer-events:none;
+}
+.left-char{left:25px;animation:leftWave 3s infinite ease-in-out;}
+.right-char{right:25px;animation:rightWave 3s infinite ease-in-out;}
+
+@keyframes leftWave{
+0%{transform:translateY(-50%) rotate(0);}
+25%{transform:translateY(-60%) rotate(-8deg);}
+50%{transform:translateY(-50%) rotate(6deg);}
+75%{transform:translateY(-55%) rotate(-5deg);}
+100%{transform:translateY(-50%) rotate(0);}
+}
+@keyframes rightWave{
+0%{transform:translateY(-50%) rotate(0);}
+25%{transform:translateY(-60%) rotate(8deg);}
+50%{transform:translateY(-50%) rotate(-6deg);}
+75%{transform:translateY(-55%) rotate(5deg);}
+100%{transform:translateY(-50%) rotate(0);}
+}
+
+/* PAGE SYSTEM */
+.page{min-height:100vh;display:none;justify-content:center;align-items:center;}
+.page.active{display:flex;}
+
+/* PAGE 1 */
+.card{background: linear-gradient(135deg, #ffffff, #ffd6e8);width:95%;max-width:1050px;padding:60px;border-radius:25px;}
+.content{text-align:center;margin-top:60px;}
+.bunnies{font-size:55px;}
+
+.cute-character{
+font-size:80px;margin-top:20px;
+animation:waveBounce 2s infinite ease-in-out;
+}
+@keyframes waveBounce{
+0%{transform:translateY(0) rotate(0);}
+25%{transform:translateY(-10px) rotate(-8deg);}
+50%{transform:translateY(0) rotate(8deg);}
+75%{transform:translateY(-6px) rotate(-5deg);}
+100%{transform:translateY(0) rotate(0);}
+}
+
+.meme-wrap{display:flex;justify-content:center;align-items:center;gap:20px;margin:30px auto;}
+.meme img{max-width:320px;border-radius:15px;}
+
+.no-bubble{background:#ffe0ec;padding:18px;border-radius:22px;color:#ff4d88;display:none;}
+
+.meme.shake img{animation:memeShake 0.4s;}
+@keyframes memeShake{0%{transform:translateX(0)}50%{transform:translateX(6px)}100%{transform:translateX(0)}}
+
+.buttons{margin-top:40px;display:flex;gap:30px;justify-content:center;}
+button{padding:15px 35px;font-size:18px;border:none;border-radius:30px;cursor:pointer;}
+.yes{background:#ff85a2;color:white;}
+.no{background:#f2f2f2;}
+
+/* PAGE 2 */
+#page2{position:relative;}
+#page2::before{
+content:"";position:absolute;inset:0;
+background:url("images/flowersfr.jpeg") center/cover no-repeat;
+z-index:0;
+}
+
+.yes-card{
+width:92%;max-width:1000px;height:560px;
+background:#ffd6e8;border-radius:28px;
+z-index:1;display:flex;overflow:hidden;
+}
+
+.photo-strip{width:280px;padding:20px;display:flex;flex-direction:column;gap:18px;}
+.photo-strip img{flex:1;width:100%;border-radius:18px;object-fit:cover;}
+
+.center-area{flex:1;position:relative;}
+
+/* GLOW MESSAGE */
+.love-message{
+  position:absolute;
+  top:25px;
+  right:40px;
+  font-size:32px;
+  font-weight:bold;
+
+  /* gradient text */
+  background: linear-gradient(45deg,#ff4d88,#ff85a2,#ff4d88);
+
+  -webkit-background-clip: text;
+  background-clip: text; /* important fallback */
+  -webkit-text-fill-color: transparent;
+
+  text-shadow:0 0 12px rgba(255,105,180,0.6);
+  animation:lovePulse 2s infinite;
+
+  display:inline-block; /* VERY IMPORTANT */
+}
+
+@keyframes lovePulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+/* HANGING TEXT */
+.hanger{position:absolute;display:flex;flex-direction:column;align-items:center;}
+.string{width:2px;height:80px;background:rgba(0,0,0,0.3);}
+.h1{left:40px;top:20px}
+.h2{left:260px;top:120px}
+.h3{left:500px;top:210px}
+.paper{margin-top:8px;background:#fff;padding:18px;width:250px;border-radius:14px;}
+
+/* ROSE BOUQUET */
+#roseBouquet{position:absolute;bottom:40px;right:80px;display:flex;gap:10px;}
+.rose{font-size:45px;transform:scale(0);animation:bloom 1s forwards;}
+@keyframes bloom{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* HUG BUTTON */
+.hug-btn{
+position:absolute;
+left:20%;
+top:320px;
+transform:translateX(-50%);
+background:#ff85a2;color:white;
+padding:18px 40px;border-radius:40px;font-size:20px;
+box-shadow:0 8px 25px rgba(255,105,180,0.4);
+transition:0.3s;
+}
+.hug-btn:hover{transform:translateX(-50%) scale(1.1);}
+</style>
+</head>
+
+<body>
+
+<!-- SIDE CHARACTERS -->
+<div class="side-character left-char">🧸</div>
+<div class="side-character right-char">🐰</div>
+
+<div class="floating-hearts" id="floatingHearts"></div>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active">
+<div class="card">
+<div class="content">
+
+<div class="bunnies">🐰 💕 🐰</div>
+<div class="cute-character">🧸</div>
+
+<div class="meme-wrap">
+<div class="meme" id="meme">
+<img src="images/Bess2.jpeg">
+</div>
+<div id="noBubble" class="no-bubble"></div>
+</div>
+
+<div class="buttons">
+<button class="yes" onclick="goToYes()">Yes of course 💖</button>
+<button class="no" onclick="showNoBubble()">No thank you</button>
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+<div class="yes-card">
+
+<div class="photo-strip">
+<img src="images/eunice1.jpeg">
+<img src="images/eunice2.jpeg">
+</div>
+
+<div class="center-area">
+
+<div class="love-message">You mean everything to me ❤️</div>
+<button class="hug-btn" onclick="hugExplosion()">More Hearts?</button>
+
+<div class="hanger h1">
+<div class="string"></div>
+<div class="paper">
+<span class="typewriter" data-text="Not to sound corny but… Happy Valentine’s Day My Beautiful BestFriend ❤️"></span>
+</div>
+</div>
+
+<div class="hanger h2">
+<div class="string"></div>
+<div class="paper">
+<span class="typewriter" data-text="This is just a little effort to brighten you up and remind you that I love you madly!! You’re the real deal after all🙂‍↕️ "></span>
+</div>
+</div>
+
+<div class="hanger h3">
+<div class="string"></div>
+<div class="paper">
+<span class="typewriter" data-text="I'm not cut out for this code stuff fr but i tried fr😂 ❤️ — Anywayss..Love you lots 💕"></span>
+</div>
+</div>
+
+<div id="roseBouquet"></div>
+
+</div>
+</div>
+</div>
+
+<script>
+
+/* RANDOM NO MESSAGES */
+function showNoBubble(){
+const messages=[
+"You sure about that? 😒",
+"Try again 🙂",
+"That hurts my feelings 💔",
+"Wrong answer detected 🚨",
+"You clicked the wrong button 😤",
+"No is not an option 😌",
+"Think again 😏",
+"I’ll pretend you didn’t press that"
+];
+
+const bubble=noBubble;
+const meme=document.getElementById("meme");
+
+bubble.innerHTML=messages[Math.floor(Math.random()*messages.length)];
+bubble.style.display="block";
+
+meme.classList.add("shake");
+setTimeout(()=>meme.classList.remove("shake"),400);
+setTimeout(()=>bubble.style.display="none",3000);
+}
+
+/* PAGE SWITCH */
+function goToYes(){
+page1.classList.remove("active");
+page2.classList.add("active");
+startTyping();
+launchConfetti();
+growRoses();
+}
+
+/* TYPEWRITER */
+function startTyping(){
+document.querySelectorAll(".typewriter").forEach((el,index)=>{
+const text=el.dataset.text;let i=0;
+setTimeout(()=>{function type(){
+if(i<text.length){el.innerHTML+=text[i];i++;setTimeout(type,30);}
+}type();},index*1200);
+});
+}
+
+/* CONFETTI YES */
+function launchConfetti(){
+const end=Date.now()+2000;
+(function frame(){
+confetti({particleCount:4,spread:70,origin:{x:Math.random(),y:Math.random()-0.2}});
+if(Date.now()<end)requestAnimationFrame(frame);
+})();
+}
+
+/* FLOATING HEARTS */
+setInterval(()=>{
+const heart=document.createElement("span");
+heart.innerHTML="❤️";
+heart.style.left=Math.random()*100+"vw";
+heart.style.animationDuration=3+Math.random()*3+"s";
+floatingHearts.appendChild(heart);
+setTimeout(()=>heart.remove(),6000);
+},300);
+
+/* SPARKLES */
+setInterval(()=>{
+const s=document.createElement("div");
+s.className="sparkle";
+s.innerHTML="✨";
+s.style.left=Math.random()*100+"vw";
+s.style.top=Math.random()*100+"vh";
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),2000);
+},800);
+
+/* ROSE BOUQUET */
+function growRoses(){
+for(let i=0;i<7;i++){
+setTimeout(()=>{
+const rose=document.createElement("div");
+rose.className="rose";
+rose.innerHTML="🌹";
+roseBouquet.appendChild(rose);
+},i*300);
+}
+}
+
+/* HUG HEART EXPLOSION */
+function hugExplosion(){
+const duration=800;
+const end=Date.now()+duration;
+(function frame(){
+confetti({
+particleCount:8,
+spread:90,
+startVelocity:30,
+origin:{x:0.5,y:0.6},
+colors:["#ff4d88","#ff85a2","#ffb6c1","#ff1493"]
+});
+if(Date.now()<end)requestAnimationFrame(frame);
+})();
+}
+
+</script>
+</body>
+</html>
